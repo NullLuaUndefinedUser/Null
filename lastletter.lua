@@ -73,6 +73,202 @@ local UIS5 = game:GetService("UserInputService")
 local Player5 = Players5.LocalPlayer
 local PlayerGui5 = Player5:WaitForChild("PlayerGui")
 
+local TweenService5 = game:GetService("TweenService")
+
+local function notify(message)
+    pcall(function()
+        local old = PlayerGui5:FindFirstChild("WordFinderNotification5")
+        if old then
+            old:Destroy()
+        end
+
+        local camera = workspace.CurrentCamera
+        local viewportSize = camera and camera.ViewportSize or Vector2.new(400, 600)
+        local frameWidth = math.max(0, math.min(300, viewportSize.X - 32))
+        local bottomOffset = 110
+
+        local Screen = Instance.new("ScreenGui")
+        Screen.Name = "WordFinderNotification5"
+        Screen.ResetOnSpawn = false
+        Screen.IgnoreGuiInset = true
+        Screen.DisplayOrder = 100
+        Screen.Parent = PlayerGui5
+
+        local Frame = Instance.new("Frame")
+        Frame.AnchorPoint = Vector2.new(0.5, 1)
+        Frame.Size = UDim2.new(0, frameWidth, 0, 95)
+        Frame.Position = UDim2.new(0.5, 0, 1, 20)
+        Frame.BackgroundColor3 = Dark5
+        Frame.BackgroundTransparency = 0.15
+        Frame.BorderSizePixel = 0
+        Frame.Parent = Screen
+
+        Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
+
+        local Stroke = Instance.new("UIStroke")
+        Stroke.Color = Orange5
+        Stroke.Thickness = 2
+        Stroke.Transparency = 1
+        Stroke.Parent = Frame
+
+        local Scale = Instance.new("UIScale")
+        Scale.Scale = 0.8
+        Scale.Parent = Frame
+
+        local Title = Instance.new("TextLabel")
+        Title.Size = UDim2.new(1, -20, 0, 27)
+        Title.Position = UDim2.new(0, 10, 0, 5)
+        Title.BackgroundTransparency = 1
+        Title.Text = "Word Finder V3"
+        Title.TextColor3 = Color3.fromRGB(170, 85, 255)
+        Title.Font = Enum.Font.GothamBold
+        Title.TextSize = 17
+        Title.TextTransparency = 1
+        Title.TextXAlignment = Enum.TextXAlignment.Left
+        Title.Parent = Frame
+
+        local Message = Instance.new("TextLabel")
+        Message.Size = UDim2.new(1, -20, 0, 22)
+        Message.Position = UDim2.new(0, 10, 0, 34)
+        Message.BackgroundTransparency = 1
+        Message.Text = message
+        Message.TextColor3 = Orange5
+        Message.Font = Enum.Font.GothamBold
+        Message.TextSize = 14
+        Message.TextTransparency = 1
+        Message.TextXAlignment = Enum.TextXAlignment.Left
+        Message.Parent = Frame
+
+        local Credits = Instance.new("TextLabel")
+        Credits.Size = UDim2.new(0, 65, 0, 22)
+        Credits.Position = UDim2.new(0, 10, 0, 59)
+        Credits.BackgroundTransparency = 1
+        Credits.Text = "Credits:"
+        Credits.TextColor3 = Purple5
+        Credits.Font = Enum.Font.GothamBold
+        Credits.TextSize = 12
+        Credits.TextTransparency = 1
+        Credits.TextXAlignment = Enum.TextXAlignment.Left
+        Credits.Parent = Frame
+
+        local Glitched = Instance.new("TextLabel")
+        Glitched.Size = UDim2.new(1, -85, 0, 22)
+        Glitched.Position = UDim2.new(0, 70, 0, 59)
+        Glitched.BackgroundTransparency = 1
+        Glitched.Text = "????????"
+        Glitched.TextColor3 = White5
+        Glitched.Font = Enum.Font.GothamBold
+        Glitched.TextSize = 12
+        Glitched.TextTransparency = 1
+        Glitched.TextXAlignment = Enum.TextXAlignment.Left
+        Glitched.Parent = Frame
+
+        local glitchCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*"
+        local originalCredits = "????????"
+
+        local function glitchText()
+            local result = ""
+
+            for i = 1, #originalCredits do
+                local randomIndex = math.random(1, #glitchCharacters)
+                result = result .. glitchCharacters:sub(randomIndex, randomIndex)
+            end
+
+            return result
+        end
+
+        local targetPosition = UDim2.new(0.5, 0, 1, -bottomOffset)
+
+        local ShowTween = TweenService5:Create(
+            Frame,
+            TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            {Position = targetPosition}
+        )
+
+        local ScaleTween = TweenService5:Create(
+            Scale,
+            TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            {Scale = 1}
+        )
+
+        local StrokeTween = TweenService5:Create(
+            Stroke,
+            TweenInfo.new(0.35),
+            {Transparency = 0}
+        )
+
+        ShowTween:Play()
+        ScaleTween:Play()
+        StrokeTween:Play()
+
+        ShowTween.Completed:Wait()
+
+        if not Screen.Parent then return end
+
+        task.wait(0.12)
+
+        local TextTweenInfo = TweenInfo.new(0.35, Enum.EasingStyle.Quad)
+
+        TweenService5:Create(Title, TextTweenInfo, {
+            TextTransparency = 0
+        }):Play()
+
+        TweenService5:Create(Message, TextTweenInfo, {
+            TextTransparency = 0
+        }):Play()
+
+        TweenService5:Create(Credits, TextTweenInfo, {
+            TextTransparency = 0
+        }):Play()
+
+        TweenService5:Create(Glitched, TextTweenInfo, {
+            TextTransparency = 0
+        }):Play()
+
+        task.spawn(function()
+            while Screen.Parent do
+                Glitched.Text = glitchText()
+                task.wait(0.06)
+            end
+        end)
+
+        task.wait(10)
+
+        if Screen.Parent then
+            local HideTween = TweenService5:Create(
+                Frame,
+                TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
+                {
+                    Position = UDim2.new(0.5, 0, 1, 20),
+                    BackgroundTransparency = 1
+                }
+            )
+
+            local HideScale = TweenService5:Create(
+                Scale,
+                TweenInfo.new(0.4),
+                {Scale = 0.85}
+            )
+
+            HideTween:Play()
+            HideScale:Play()
+            HideTween.Completed:Wait()
+
+            Screen:Destroy()
+        end
+    end)
+end
+
+task.spawn(function()
+    while not Loaded5 and not LoadError5 do
+        task.wait(0.1)
+    end
+
+    if Loaded5 then
+        notify("Dictionary Updated (V16)")
+    end
+end)
+
 local function GetMatchFrame5()
     local inGame = PlayerGui5:FindFirstChild("InGame")
 
@@ -301,14 +497,25 @@ end)
 
 local Sort5 = MakeButton5(
     Content5,
-    "Sort Mode: Random",
-    UDim2.new(1, -20, 0, 30),
+    "Sort Mode: Force",
+    UDim2.new(1, -55, 0, 30),
     UDim2.new(0, 10, 0, 65)
 )
 
-local SortModes5 = {"Shortest", "Longest", "Random"}
-local SortIndex5 = 3
-local SortMode5 = "Random"
+local ForceArrow5 = MakeButton5(
+    Content5,
+    "▼",
+    UDim2.new(0, 35, 0, 30),
+    UDim2.new(1, -45, 0, 65)
+)
+
+ForceArrow5.Visible = false
+
+local ForceExpanded5 = false
+
+local SortModes5 = {"Shortest", "Longest", "Random", "Force"}
+local SortIndex5 = 4
+local SortMode5 = "Force"
 
 local Input5 = Instance.new("TextBox")
 Input5.Size = UDim2.new(1, -20, 0, 30)
@@ -322,6 +529,73 @@ Input5.ClearTextOnFocus = false
 Input5.Font = Enum.Font.Gotham
 Input5.TextSize = 14
 Input5.Parent = Content5
+
+local ForcePanel5 = Instance.new("Frame")
+ForcePanel5.Size = UDim2.new(1, -20, 0, 85)
+ForcePanel5.Position = UDim2.new(0, 10, 0, 140)
+ForcePanel5.BackgroundColor3 = Dark5
+ForcePanel5.BorderSizePixel = 0
+ForcePanel5.Visible = false
+ForcePanel5.Parent = Content5
+
+Instance.new("UICorner", ForcePanel5).CornerRadius = UDim.new(0, 6)
+
+local ForceInput5 = Instance.new("TextBox")
+ForceInput5.Size = UDim2.new(1, -65, 0, 27)
+ForceInput5.Position = UDim2.new(0, 0, 0, 0)
+ForceInput5.BackgroundColor3 = Purple5
+ForceInput5.TextColor3 = White5
+ForceInput5.PlaceholderColor3 = Color3.fromRGB(180, 150, 190)
+ForceInput5.PlaceholderText = "Enter ending (max 4)..."
+ForceInput5.Text = ""
+ForceInput5.ClearTextOnFocus = false
+ForceInput5.Font = Enum.Font.Gotham
+ForceInput5.TextSize = 12
+ForceInput5.Parent = ForcePanel5
+
+Instance.new("UICorner", ForceInput5).CornerRadius = UDim.new(0, 5)
+
+local ForceAdd5 = MakeButton5(
+    ForcePanel5,
+    "Enter",
+    UDim2.new(0, 60, 0, 27),
+    UDim2.new(1, -60, 0, 0)
+)
+
+local ForceSort5 = MakeButton5(
+    ForcePanel5,
+    "Sub Sort: Shortest",
+    UDim2.new(1, 0, 0, 25),
+    UDim2.new(0, 0, 0, 30)
+)
+
+local ForceLabel5 = Instance.new("TextLabel")
+ForceLabel5.Size = UDim2.new(1, -55, 0, 20)
+ForceLabel5.Position = UDim2.new(0, 0, 0, 60)
+ForceLabel5.BackgroundTransparency = 1
+ForceLabel5.Text = "Endings: None"
+ForceLabel5.TextColor3 = White5
+ForceLabel5.Font = Enum.Font.GothamBold
+ForceLabel5.TextSize = 10
+ForceLabel5.TextXAlignment = Enum.TextXAlignment.Left
+ForceLabel5.Parent = ForcePanel5
+
+local ForceCancel5 = MakeButton5(
+    ForcePanel5,
+    "Cancel",
+    UDim2.new(0, 50, 0, 20),
+    UDim2.new(1, -50, 0, 60)
+)
+
+local ForceEndings5 = {}
+local ForceSortModes5 = {"Shortest", "Longest", "Random"}
+local ForceSortIndex5 = 1
+local ForceSortMode5 = "Shortest"
+
+local function UpdateForceLabel5()
+    ForceLabel5.Text = "Endings: " ..
+        (#ForceEndings5 > 0 and table.concat(ForceEndings5, " / ") or "None")
+end
 
 Instance.new("UICorner", Input5).CornerRadius = UDim.new(0, 6)
 
@@ -338,7 +612,7 @@ List5.BackgroundTransparency = 0
 List5.BorderSizePixel = 0
 List5.ScrollBarThickness = 6
 List5.ScrollBarImageColor3 = Orange5
-List5.AutomaticCanvasSize = Enum.AutomaticSize.Y
+List5.AutomaticCanvasSize = Enum.AutomaticSize.None
 List5.CanvasSize = UDim2.new(0, 0, 0, 0)
 List5.Parent = Content5
 
@@ -349,10 +623,60 @@ ListStroke5.Color = LightPurple5
 ListStroke5.Thickness = 1
 ListStroke5.Parent = List5
 
-local Layout5 = Instance.new("UIListLayout")
-Layout5.Padding = UDim.new(0, 2)
-Layout5.SortOrder = Enum.SortOrder.LayoutOrder
-Layout5.Parent = List5
+local VirtualButtons5 = {}
+
+for i = 1, 24 do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -4, 0, 22)
+    button.Position = UDim2.new(0, 2, 0, 0)
+    button.BackgroundColor3 = Purple5
+    button.TextColor3 = White5
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 12
+    button.RichText = true
+    button.Visible = false
+    button.Parent = List5
+
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
+
+    button.MouseButton1Click:Connect(function()
+        local word = button:GetAttribute("Word5")
+
+        if word then
+            Input5.Text = word
+        end
+    end)
+
+    table.insert(VirtualButtons5, button)
+end
+
+local function UpdateForceVisibility5()
+    local isForce = SortMode5 == "Force"
+
+    ForceArrow5.Visible = isForce
+
+    if not isForce then
+        ForceExpanded5 = false
+    end
+
+    ForcePanel5.Visible = isForce and ForceExpanded5
+    ForceArrow5.Text = ForceExpanded5 and "▲" or "▼"
+
+    if isForce and ForceExpanded5 then
+        List5.Position = UDim2.new(0, 10, 0, 235)
+        List5.Size = UDim2.new(1, -20, 0, 110)
+    else
+        List5.Position = UDim2.new(0, 10, 0, 145)
+        List5.Size = UDim2.new(1, -20, 0, 200)
+    end
+end
+
+UpdateForceVisibility5()
+
+ForceArrow5.MouseButton1Click:Connect(function()
+    ForceExpanded5 = not ForceExpanded5
+    UpdateForceVisibility5()
+end)
 
 local Status5 = Instance.new("TextLabel")
 Status5.Size = UDim2.new(1, -20, 0, 15)
@@ -394,12 +718,21 @@ end
 local Results5 = {}
 local PrefixUpdateToken5 = 0
 local MaxDisplay5 = 50
-local SuggestionButtons5 = {}
+
+local DisplayRows5 = {}
+local VirtualRowHeight5 = 24
+local VirtualRender5 = nil
+local CurrentDisplayPrefix5 = ""
 
 local function Clear5()
-    for _, button in ipairs(SuggestionButtons5) do
-        button.Parent = nil
+    table.clear(DisplayRows5)
+
+    for _, button in ipairs(VirtualButtons5) do
+        button.Visible = false
     end
+
+    List5.CanvasPosition = Vector2.new(0, 0)
+    List5.CanvasSize = UDim2.new(0, 0, 0, 0)
 end
 
 local function GetSuggestions5(prefix, count)
@@ -408,10 +741,14 @@ local function GetSuggestions5(prefix, count)
     end
 
     local source = WordDictionary5[prefix:sub(1, 1)] or Words5
-    local possible = {}
-
     local low = 1
     local high = #source + 1
+    local results = {}
+    local seen = 0
+
+    local activeSort = SortMode5 == "Force"
+        and ForceSortMode5
+        or SortMode5
 
     while low < high do
         local mid = math.floor((low + high) / 2)
@@ -423,6 +760,18 @@ local function GetSuggestions5(prefix, count)
         end
     end
 
+    local function IsBetter(a, b)
+        if #a == #b then
+            return a < b
+        end
+
+        if activeSort == "Shortest" then
+            return #a < #b
+        end
+
+        return #a > #b
+    end
+
     for i = low, #source do
         local word = source[i]
 
@@ -431,90 +780,345 @@ local function GetSuggestions5(prefix, count)
         end
 
         if not EnteredWords5[word] then
-            table.insert(possible, word)
+            if activeSort == "Random" then
+                seen += 1
+
+                if #results < count then
+                    table.insert(results, word)
+                else
+                    local position = math.random(seen)
+
+                    if position <= count then
+                        results[position] = word
+                    end
+                end
+            else
+                local left = 1
+                local right = #results
+
+                while left <= right do
+                    local mid = math.floor((left + right) / 2)
+
+                    if IsBetter(word, results[mid]) then
+                        right = mid - 1
+                    else
+                        left = mid + 1
+                    end
+                end
+
+                if left <= count then
+                    table.insert(results, left, word)
+
+                    if #results > count then
+                        table.remove(results)
+                    end
+                end
+            end
         end
     end
 
-    if SortMode5 == "Shortest" then
-        table.sort(possible, function(a, b)
-            if #a == #b then
-                return a < b
-            end
-
-            return #a < #b
-        end)
-
-    elseif SortMode5 == "Longest" then
-        table.sort(possible, function(a, b)
-            if #a == #b then
-                return a < b
-            end
-
-            return #a > #b
-        end)
-
-    elseif SortMode5 == "Random" then
-        Shuffle5(possible)
-    end
-
-    local results = {}
-
-    for i = 1, math.min(count, #possible) do
-        table.insert(results, possible[i])
+    if activeSort == "Random" then
+        Shuffle5(results)
     end
 
     return results
 end
 
-local function DisplayWords5(words, prefix)
+local ForceCache5 = nil
+
+local function GetForceSuggestions5(prefix)
     prefix = (prefix or ""):lower()
 
-    for i, word in ipairs(words) do
-        if i > MaxDisplay5 then
-            break
-        end
+    ForceCache5 = ForceCache5 or {}
 
-        local button = SuggestionButtons5[i]
-
-        if not button then
-            button = Instance.new("TextButton")
-            button.Size = UDim2.new(1, 0, 0, 22)
-            button.BackgroundColor3 = Purple5
-            button.TextColor3 = White5
-            button.Font = Enum.Font.GothamBold
-            button.TextSize = 12
-            button.RichText = true
-
-            Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
-
-            button.MouseButton1Click:Connect(function()
-                Input5.Text = button:GetAttribute("Word5") or ""
-            end)
-
-            SuggestionButtons5[i] = button
-        end
-
-        local matching = word:sub(1, #prefix)
-        local remaining = word:sub(#prefix + 1)
-
-        button:SetAttribute("Word5", word)
-        button.LayoutOrder = i
-        button.Text = '<font color="#FF7300">' .. matching .. '</font>' .. remaining
-        button.TextColor3 = White5
-        button.Parent = List5
+    if ForceSortMode5 ~= "Random" and ForceCache5[prefix] then
+        return ForceCache5[prefix]
     end
 
-    for i = #words + 1, #SuggestionButtons5 do
-        SuggestionButtons5[i].Parent = nil
+    local results = {}
+    local seen = {}
+
+    if #ForceEndings5 == 0 then
+        ForceCache5[prefix] = results
+        return results
+    end
+
+    local source = Words5
+
+    if prefix ~= "" then
+        source = WordDictionary5[prefix:sub(1, 1)] or {}
+    end
+
+    for _, word in ipairs(source) do
+        if (prefix == "" or word:sub(1, #prefix) == prefix)
+            and not EnteredWords5[word] then
+
+            for _, ending in ipairs(ForceEndings5) do
+                if word:sub(-#ending) == ending then
+                    if not seen[word] then
+                        seen[word] = true
+                        table.insert(results, word)
+                    end
+
+                    break
+                end
+            end
+        end
+    end
+
+    if ForceSortMode5 == "Shortest" then
+        table.sort(results, function(a, b)
+            if #a == #b then
+                return a < b
+            end
+            return #a < #b
+        end)
+
+    elseif ForceSortMode5 == "Longest" then
+        table.sort(results, function(a, b)
+            if #a == #b then
+                return a < b
+            end
+            return #a > #b
+        end)
+
+    else
+        Shuffle5(results)
+    end
+
+    if ForceSortMode5 ~= "Random" then
+        ForceCache5[prefix] = results
+    end
+
+    return results
+end
+
+local UpdateSuggestions5
+local function AddForceEnding5()
+    local ending = ForceInput5.Text:lower():match("^%s*(.-)%s*$")
+
+    if ending == "" then return end
+
+    if #ending > 4 then
+        ShowFeedback5("Maximum 4 characters allowed", Color3.fromRGB(255, 220, 0))
+        return
+    end
+
+    if not ending:match("^[a-z]+$") then
+        ShowFeedback5("Letters only", Color3.fromRGB(255, 80, 80))
+        return
+    end
+
+    for _, saved in ipairs(ForceEndings5) do
+        if saved == ending then
+            ShowFeedback5("Ending already added", Color3.fromRGB(255, 220, 0))
+            return
+        end
+    end
+
+    if #ForceEndings5 >= 2 then
+        ShowFeedback5("Maximum 2 endings allowed", Color3.fromRGB(255, 220, 0))
+        return
+    end
+
+    table.insert(ForceEndings5, ending)
+    ForceCache5 = nil
+    ForceInput5.Text = ""
+
+    UpdateForceLabel5()
+    UpdateSuggestions5()
+end
+
+ForceAdd5.MouseButton1Click:Connect(AddForceEnding5)
+
+ForceCancel5.MouseButton1Click:Connect(function()
+    if #ForceEndings5 == 0 then
+        ShowFeedback5(
+            "No ending to cancel",
+            Color3.fromRGB(255, 220, 0)
+        )
+        return
+    end
+
+    local removed = table.remove(ForceEndings5)
+
+    ForceCache5 = nil
+
+    UpdateForceLabel5()
+    UpdateSuggestions5()
+
+    ShowFeedback5(
+        "(" .. removed .. ") removed",
+        Color3.fromRGB(100, 170, 255)
+    )
+end)
+
+ForceInput5.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        AddForceEnding5()
+    end
+end)
+
+ForceSort5.MouseButton1Click:Connect(function()
+    ForceSortIndex5 = ForceSortIndex5 % #ForceSortModes5 + 1
+    ForceSortMode5 = ForceSortModes5[ForceSortIndex5]
+    ForceCache5 = nil
+
+    ForceSort5.Text = "Sub Sort: " .. ForceSortMode5
+    UpdateSuggestions5()
+end)
+
+local function DisplayWords5(words, prefix)
+    prefix = (prefix or ""):lower()
+    CurrentDisplayPrefix5 = prefix
+    table.clear(DisplayRows5)
+
+    local function AddHeader5(text)
+        table.insert(DisplayRows5, {
+            header = text
+        })
+    end
+
+    local function AddWord5(word, highlight)
+        table.insert(DisplayRows5, {
+            word = word,
+            highlight = highlight
+        })
+    end
+
+    if SortMode5 == "Force" then
+        local allForced = GetForceSuggestions5(prefix)
+        local forceLimit = 100
+        local forceCount = math.min(#allForced, forceLimit)
+
+        if forceCount > 0 then
+            AddHeader5("FORCE RESULTS")
+
+            for i = 1, forceCount do
+                local word = allForced[i]
+                local ending
+
+                for _, saved in ipairs(ForceEndings5) do
+                    if word:sub(-#saved) == saved then
+                        ending = saved
+                        break
+                    end
+                end
+
+                AddWord5(word, ending)
+            end
+        end
+
+        if #words > 0 then
+            AddHeader5("NORMAL PREFIX RESULTS")
+
+            for i = 1, math.min(#words, MaxDisplay5) do
+                AddWord5(words[i], nil)
+            end
+        end
+    else
+        for i = 1, math.min(#words, MaxDisplay5) do
+            AddWord5(words[i], nil)
+        end
+    end
+
+    List5.CanvasSize = UDim2.new(
+        0,
+        0,
+        0,
+        #DisplayRows5 * VirtualRowHeight5
+    )
+
+    List5.CanvasPosition = Vector2.new(0, 0)
+
+    if VirtualRender5 then
+        VirtualRender5()
     end
 end
 
-local function UpdateSuggestions5()
+VirtualRender5 = function()
+    local first = math.floor(
+        List5.CanvasPosition.Y / VirtualRowHeight5
+    ) + 1
+
+    for i, button in ipairs(VirtualButtons5) do
+        local rowIndex = first + i - 1
+        local row = DisplayRows5[rowIndex]
+
+        if not row then
+            button.Visible = false
+        else
+            button.Visible = true
+            button.Position = UDim2.new(
+                0,
+                2,
+                0,
+                (rowIndex - 1) * VirtualRowHeight5
+            )
+
+            if row.header then
+                button.Text = row.header
+                button.TextColor3 = Orange5
+                button.BackgroundTransparency = 1
+                button:SetAttribute("Word5", nil)
+            else
+                local word = row.word
+                local highlight = row.highlight
+
+                button.BackgroundTransparency = 0
+                button.BackgroundColor3 = Purple5
+                button.TextColor3 = White5
+                button:SetAttribute("Word5", word)
+
+                if highlight and highlight ~= "" then
+                    local position = word:find(highlight .. "$")
+
+                    if position then
+                        local before = word:sub(1, position - 1)
+                        local ending = word:sub(position)
+
+                        button.Text = before ..
+                            '<font color="#00FF00">' ..
+                            ending ..
+                            '</font>'
+                    else
+                        button.Text = word
+                    end
+                else
+                    local matching = word:sub(1, #CurrentDisplayPrefix5)
+                    local remaining = word:sub(#CurrentDisplayPrefix5 + 1)
+
+                    button.Text = '<font color="#FF7300">' ..
+                        matching .. '</font>' .. remaining
+                end
+            end
+        end
+    end
+end
+
+List5:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+    if VirtualRender5 then
+        VirtualRender5()
+    end
+end)
+
+UpdateSuggestions5 = function()
     PrefixUpdateToken5 += 1
 
     if not Loaded5 then return end
 
     local prefix = Input5.Text:lower()
+
+    if SortMode5 == "Force" then
+        Results5 = {}
+
+        if prefix ~= "" then
+            Results5 = GetSuggestions5(prefix, MaxDisplay5)
+        end
+
+        DisplayWords5(Results5, prefix)
+        return
+    end
 
     if prefix == "" then
         Results5 = {}
@@ -531,11 +1135,11 @@ Input5:GetPropertyChangedSignal("Text"):Connect(UpdateSuggestions5)
 Sort5.MouseButton1Click:Connect(function()
     SortIndex5 = SortIndex5 % #SortModes5 + 1
     SortMode5 = SortModes5[SortIndex5]
+
     Sort5.Text = "Sort Mode: " .. SortMode5
 
-    if Input5.Text ~= "" then
-        UpdateSuggestions5()
-    end
+    UpdateForceVisibility5()
+    UpdateSuggestions5()
 end)
 
 local CurrentWord5 = nil
@@ -723,6 +1327,7 @@ local function SchedulePrefixSuggestions5(prefix)
         end
 
         Results5 = GetSuggestions5(prefix, MaxDisplay5)
+
         DisplayWords5(Results5, prefix)
     end)
 end
@@ -770,6 +1375,7 @@ end
 
 Deleted5.MouseButton1Click:Connect(function()
     EnteredWords5 = {}
+    ForceCache5 = nil
 
     ShowFeedback5(
         "All Deleted Words Are Restored...",
@@ -1031,6 +1637,7 @@ local function SubmitWord5()
 
     elseif WordSet5[word] then
         EnteredWords5[word] = true
+        ForceCache5 = nil
 
         ShowFeedback5(
             "(" .. word .. ") has been deleted",
@@ -1198,6 +1805,7 @@ task.spawn(function()
                 if word ~= "" then
                     if WordSet5[word] then
                         EnteredWords5[word] = true
+                        ForceCache5 = nil
 
                         ShowFeedback5(
                             "(" .. word .. ") has been deleted",
