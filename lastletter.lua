@@ -1,22 +1,39 @@
-local url5 = "https://raw.githubusercontent.com/NullLuaUndefinedUser/dict/refs/heads/main/dictionary.txt"
+local DictionaryURLs5 = {
+    [129866685202296] = "https://raw.githubusercontent.com/NullLuaUndefinedUser/dict/refs/heads/main/dictionary.txt",
+    [107232715689665] = "https://raw.githubusercontent.com/NullLuaUndefinedUser/dict/refs/heads/main/dictionary2.txt",
+    [95898962477575] = "https://raw.githubusercontent.com/NullLuaUndefinedUser/dict/refs/heads/main/dictionary2.txt"
+}
 
 local Words5 = {}
 local WordSet5 = {}
 local WordDictionary5 = {}
+local WordLastLetterDictionary5 = {}
 local Loaded5 = false
 local EnteredWords5 = {}
 
-local Orange5 = Color3.fromRGB(255, 115, 0)
-local Purple5 = Color3.fromRGB(65, 30, 85)
-local Dark5 = Color3.fromRGB(22, 17, 29)
-local LightPurple5 = Color3.fromRGB(95, 55, 120)
-local White5 = Color3.fromRGB(255, 240, 220)
+local Orange5 = Color3.fromRGB(220, 45, 55)
+local Purple5 = Color3.fromRGB(20, 85, 55)
+local Dark5 = Color3.fromRGB(12, 35, 27)
+local LightPurple5 = Color3.fromRGB(190, 155, 65)
+local White5 = Color3.fromRGB(255, 245, 220)
+
+local ChristmasRed5 = Color3.fromRGB(220, 45, 55)
+local ChristmasGreen5 = Color3.fromRGB(20, 85, 55)
+local ChristmasGold5 = Color3.fromRGB(230, 190, 75)
+local ChristmasCream5 = Color3.fromRGB(255, 245, 220)
 
 local LoadError5 = nil
 local LoadSuccessStart5 = nil
 
 local function LoadWords5()
     if Loaded5 then return end
+
+    local url5 = DictionaryURLs5[game.PlaceId]
+
+    if not url5 then
+        LoadError5 = "Unsupported Place ID: " .. tostring(game.PlaceId)
+        return
+    end
 
     local success, err = pcall(function()
         local response = request({
@@ -36,12 +53,18 @@ local function LoadWords5()
                 table.insert(Words5, w)
 
                 local first = w:sub(1, 1)
+                local last = w:sub(-1)
 
                 if not WordDictionary5[first] then
                     WordDictionary5[first] = {}
                 end
 
+                if not WordLastLetterDictionary5[last] then
+                    WordLastLetterDictionary5[last] = {}
+                end
+
                 table.insert(WordDictionary5[first], w)
+                table.insert(WordLastLetterDictionary5[last], w)
             end
         end
 
@@ -106,7 +129,7 @@ local function notify(message)
         Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
 
         local Stroke = Instance.new("UIStroke")
-        Stroke.Color = Orange5
+        Stroke.Color = ChristmasGold5
         Stroke.Thickness = 2
         Stroke.Transparency = 1
         Stroke.Parent = Frame
@@ -120,7 +143,7 @@ local function notify(message)
         Title.Position = UDim2.new(0, 10, 0, 5)
         Title.BackgroundTransparency = 1
         Title.Text = "Word Finder V3"
-        Title.TextColor3 = Color3.fromRGB(170, 85, 255)
+        Title.TextColor3 = ChristmasRed5
         Title.Font = Enum.Font.GothamBold
         Title.TextSize = 17
         Title.TextTransparency = 1
@@ -132,7 +155,7 @@ local function notify(message)
         Message.Position = UDim2.new(0, 10, 0, 34)
         Message.BackgroundTransparency = 1
         Message.Text = message
-        Message.TextColor3 = Orange5
+        Message.TextColor3 = ChristmasCream5
         Message.Font = Enum.Font.GothamBold
         Message.TextSize = 14
         Message.TextTransparency = 1
@@ -144,7 +167,7 @@ local function notify(message)
         Credits.Position = UDim2.new(0, 10, 0, 59)
         Credits.BackgroundTransparency = 1
         Credits.Text = "Credits:"
-        Credits.TextColor3 = Purple5
+        Credits.TextColor3 = ChristmasGold5
         Credits.Font = Enum.Font.GothamBold
         Credits.TextSize = 12
         Credits.TextTransparency = 1
@@ -156,7 +179,7 @@ local function notify(message)
         Glitched.Position = UDim2.new(0, 70, 0, 59)
         Glitched.BackgroundTransparency = 1
         Glitched.Text = "????????"
-        Glitched.TextColor3 = White5
+        Glitched.TextColor3 = ChristmasGreen5
         Glitched.Font = Enum.Font.GothamBold
         Glitched.TextSize = 12
         Glitched.TextTransparency = 1
@@ -347,7 +370,7 @@ local Title5 = Instance.new("TextLabel")
 Title5.Size = UDim2.new(1, -100, 0, 25)
 Title5.Position = UDim2.new(0, 10, 0, 5)
 Title5.BackgroundTransparency = 1
-Title5.Text = "🎃 Word Finder V3"
+Title5.Text = "🎄 Word Finder V3"
 Title5.TextColor3 = Orange5
 Title5.Font = Enum.Font.GothamBold
 Title5.TextSize = 14
@@ -593,8 +616,10 @@ local ForceSortIndex5 = 1
 local ForceSortMode5 = "Shortest"
 
 local function UpdateForceLabel5()
-    ForceLabel5.Text = "Endings: " ..
+    ForceLabel5.Text = "Endings (" .. #ForceEndings5 .. "): " ..
         (#ForceEndings5 > 0 and table.concat(ForceEndings5, " / ") or "None")
+
+    ForceLabel5.TextTruncate = Enum.TextTruncate.AtEnd
 end
 
 Instance.new("UICorner", Input5).CornerRadius = UDim.new(0, 6)
@@ -607,7 +632,7 @@ InputStroke5.Parent = Input5
 local List5 = Instance.new("ScrollingFrame")
 List5.Size = UDim2.new(1, -20, 0, 200)
 List5.Position = UDim2.new(0, 10, 0, 145)
-List5.BackgroundColor3 = Color3.fromRGB(35, 25, 43)
+List5.BackgroundColor3 = Color3.fromRGB(16, 55, 39)
 List5.BackgroundTransparency = 0
 List5.BorderSizePixel = 0
 List5.ScrollBarThickness = 6
@@ -839,28 +864,29 @@ local function GetForceSuggestions5(prefix)
     local seen = {}
 
     if #ForceEndings5 == 0 then
-        ForceCache5[prefix] = results
         return results
     end
 
-    local source = Words5
+    local lastLetters = {}
 
-    if prefix ~= "" then
-        source = WordDictionary5[prefix:sub(1, 1)] or {}
+    for _, ending in ipairs(ForceEndings5) do
+        lastLetters[ending:sub(-1)] = true
     end
 
-    for _, word in ipairs(source) do
-        if (prefix == "" or word:sub(1, #prefix) == prefix)
-            and not EnteredWords5[word] then
+    for lastLetter in pairs(lastLetters) do
+        local source = WordLastLetterDictionary5[lastLetter] or {}
 
-            for _, ending in ipairs(ForceEndings5) do
-                if word:sub(-#ending) == ending then
-                    if not seen[word] then
+        for _, word in ipairs(source) do
+            if not seen[word]
+                and (prefix == "" or word:sub(1, #prefix) == prefix)
+                and not EnteredWords5[word] then
+
+                for _, ending in ipairs(ForceEndings5) do
+                    if word:sub(-#ending) == ending then
                         seen[word] = true
                         table.insert(results, word)
+                        break
                     end
-
-                    break
                 end
             end
         end
@@ -916,11 +942,6 @@ local function AddForceEnding5()
         end
     end
 
-    if #ForceEndings5 >= 2 then
-        ShowFeedback5("Maximum 2 endings allowed", Color3.fromRGB(255, 220, 0))
-        return
-    end
-
     table.insert(ForceEndings5, ending)
     ForceCache5 = nil
     ForceInput5.Text = ""
@@ -974,20 +995,20 @@ local function DisplayWords5(words, prefix)
     table.clear(DisplayRows5)
 
     local function AddHeader5(text)
-        table.insert(DisplayRows5, {
-            header = text
-        })
+        table.insert(DisplayRows5, {header = text})
     end
 
     local function AddWord5(word, highlight)
-        table.insert(DisplayRows5, {
-            word = word,
-            highlight = highlight
-        })
+        table.insert(DisplayRows5, {word = word, highlight = highlight})
     end
 
     if SortMode5 == "Force" then
-        local allForced = GetForceSuggestions5(prefix)
+        local allForced = {}
+
+        if prefix ~= "" then
+            allForced = GetForceSuggestions5(prefix)
+        end
+
         local forceLimit = 100
         local forceCount = math.min(#allForced, forceLimit)
 
@@ -1022,13 +1043,7 @@ local function DisplayWords5(words, prefix)
         end
     end
 
-    List5.CanvasSize = UDim2.new(
-        0,
-        0,
-        0,
-        #DisplayRows5 * VirtualRowHeight5
-    )
-
+    List5.CanvasSize = UDim2.new(0, 0, 0, #DisplayRows5 * VirtualRowHeight5)
     List5.CanvasPosition = Vector2.new(0, 0)
 
     if VirtualRender5 then
@@ -1065,31 +1080,50 @@ VirtualRender5 = function()
                 local word = row.word
                 local highlight = row.highlight
 
+                local prefix = CurrentDisplayPrefix5 or ""
+
+                if Input5.Text ~= "" then
+                    prefix = Input5.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+                end
+
                 button.BackgroundTransparency = 0
                 button.BackgroundColor3 = Purple5
                 button.TextColor3 = White5
                 button:SetAttribute("Word5", word)
 
                 if highlight and highlight ~= "" then
-                    local position = word:find(highlight .. "$")
+                    local endingPosition = #word - #highlight + 1
 
-                    if position then
-                        local before = word:sub(1, position - 1)
-                        local ending = word:sub(position)
+                    local matching = ""
 
-                        button.Text = before ..
-                            '<font color="#00FF00">' ..
-                            ending ..
-                            '</font>'
-                    else
-                        button.Text = word
+                    if prefix ~= "" and word:sub(1, #prefix) == prefix then
+                        matching = prefix:sub(1, endingPosition - 1)
                     end
-                else
-                    local matching = word:sub(1, #CurrentDisplayPrefix5)
-                    local remaining = word:sub(#CurrentDisplayPrefix5 + 1)
 
-                    button.Text = '<font color="#FF7300">' ..
-                        matching .. '</font>' .. remaining
+                    local middle = word:sub(
+                        #matching + 1,
+                        endingPosition - 1
+                    )
+
+                    local ending = word:sub(endingPosition)
+
+                    button.Text =
+                        '<font color="#DC2D37">' .. matching .. '</font>' ..
+                        middle ..
+                        '<font color="#E6BE4B">' .. ending .. '</font>'
+                else
+                    local matching = ""
+
+                    if prefix ~= "" and word:sub(1, #prefix) == prefix then
+                        matching = prefix
+                    end
+
+                    local remaining = word:sub(#matching + 1)
+
+                    button.Text =
+                        '<font color="#DC2D37">' ..
+                        matching .. '</font>' ..
+                        remaining
                 end
             end
         end
@@ -1107,7 +1141,13 @@ UpdateSuggestions5 = function()
 
     if not Loaded5 then return end
 
-    local prefix = Input5.Text:lower()
+    local prefix = Input5.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+
+    if prefix == "-" or prefix == "..." or prefix:find("#", 1, true) then
+        Results5 = {}
+        Clear5()
+        return
+    end
 
     if SortMode5 == "Force" then
         Results5 = {}
@@ -1142,6 +1182,16 @@ Sort5.MouseButton1Click:Connect(function()
     UpdateSuggestions5()
 end)
 
+task.spawn(function()
+    while not Loaded5 and not LoadError5 do
+        task.wait(0.1)
+    end
+
+    if Loaded5 and Gui5.Parent then
+        UpdateSuggestions5()
+    end
+end)
+
 local CurrentWord5 = nil
 local PreviousWord5 = ""
 local CapturedWord5 = ""
@@ -1150,14 +1200,6 @@ local LastPrefix5 = ""
 local PrefixFull5 = ""
 local PrefixDisplay5 = ""
 local PrefixHistory5 = ""
-local PreviousTurn5 = nil
-local OpponentWord5 = ""
-
-local LastSeenGameWord5 = ""
-local LastCompleteWordInTurn5 = ""
-local LongestWordInTurn5 = ""
-local LastCapturedVisibleWord5 = ""
-local TurnPrompt5 = ""
 
 local AntiIntimidator5 = false
 
@@ -1265,54 +1307,6 @@ local function DetectPrefix5()
     return prefix
 end
 
-local function GetLiveGameWord5()
-    local frame = GetMatchFrame5()
-    local container = frame and frame:FindFirstChild("CurrentWord")
-
-    if not container then
-        return ""
-    end
-
-    local letters = {}
-
-    for _, child in ipairs(container:GetChildren()) do
-        if child:IsA("GuiObject") and child.Visible then
-            local label = child:FindFirstChild("Letter")
-
-            if label and label:IsA("TextLabel")
-                and label.TextTransparency < 1 then
-
-                table.insert(letters, {
-                    text = label.Text,
-                    x = child.AbsolutePosition.X,
-                    y = child.AbsolutePosition.Y,
-                    order = child.LayoutOrder or 0
-                })
-            end
-        end
-    end
-
-    table.sort(letters, function(a, b)
-        if a.order ~= b.order then
-            return a.order < b.order
-        end
-
-        if math.abs(a.y - b.y) > 10 then
-            return a.y < b.y
-        end
-
-        return a.x < b.x
-    end)
-
-    local word = ""
-
-    for _, letter in ipairs(letters) do
-        word = word .. tostring(letter.text)
-    end
-
-    return word:lower():gsub("%s+", "")
-end
-
 local function SchedulePrefixSuggestions5(prefix)
     PrefixUpdateToken5 += 1
     local token = PrefixUpdateToken5
@@ -1356,7 +1350,7 @@ local function UpdatePrefix5(prefix)
 
     if prefix:find("%.%.%.") or prefix:find("#") then
         PrefixUpdateToken5 += 1
-        Prefix5.TextColor3 = Color3.fromRGB(255, 220, 0)
+        Prefix5.TextColor3 = Orange5
 
         if Input5.Text == "" then
             Results5 = {}
@@ -1620,7 +1614,7 @@ local function SubmitWord5()
             Color3.fromRGB(255, 80, 80)
         )
 
-    elseif word:find("%.%.%.") then
+    elseif word:find("...", 1, true) then
         ShowFeedback5(
             "Error: ... detected",
             Color3.fromRGB(255, 0, 0)
@@ -1717,131 +1711,6 @@ end)
 
 task.spawn(function()
     while Gui5.Parent do
-        local currentTurn = GetCurrentTurnPlayer5()
-        local liveWord = GetLiveGameWord5()
-
-        if currentTurn then
-            if currentTurn ~= PreviousTurn5 then
-                if PreviousTurn5 and PreviousTurn5 ~= Player5.Name then
-                    local previousWord = LastCompleteWordInTurn5
-
-                    if not WordSet5[previousWord] then
-                        previousWord = LastSeenGameWord5
-                    end
-
-                    if not WordSet5[previousWord] then
-                        previousWord = LongestWordInTurn5
-                    end
-
-                    if previousWord ~= "" then
-                        OpponentWord5 = previousWord
-                    end
-                end
-
-                if currentTurn ~= Player5.Name then
-                    LastSeenGameWord5 = ""
-                    LastCompleteWordInTurn5 = ""
-                    LongestWordInTurn5 = ""
-                    LastCapturedVisibleWord5 = ""
-                    TurnPrompt5 = ""
-                    OpponentWord5 = ""
-
-                    CapturedWord5 = ""
-                    PreviousWord5 = ""
-
-                    PrefixFull5 = ""
-                    PrefixDisplay5 = ""
-                    PrefixHistory5 = ""
-                    LastPrefix5 = ""
-
-                    RefreshPrefix5()
-                end
-            end
-
-            if currentTurn ~= Player5.Name and liveWord ~= "" then
-                local previousVisible = LastSeenGameWord5
-
-                if previousVisible ~= ""
-                    and previousVisible ~= LastCapturedVisibleWord5
-                    and #liveWord <= 4
-                    and #previousVisible > #liveWord
-                    and previousVisible:sub(1, #liveWord) ~= liveWord
-                    and TurnPrompt5 ~= ""
-                    and #previousVisible > #TurnPrompt5
-                    and previousVisible:sub(1, #TurnPrompt5) == TurnPrompt5 then
-
-                    LastCapturedVisibleWord5 = previousVisible
-
-                    if WordSet5[previousVisible] then
-                        LastCompleteWordInTurn5 = previousVisible
-                    end
-                end
-
-                if TurnPrompt5 == "" then
-                    TurnPrompt5 = liveWord
-                end
-
-                LastSeenGameWord5 = liveWord
-
-                if #liveWord > #LongestWordInTurn5 then
-                    LongestWordInTurn5 = liveWord
-                end
-
-                if #liveWord > #TurnPrompt5
-                    and WordSet5[liveWord]
-                    and liveWord:sub(1, #TurnPrompt5) == TurnPrompt5 then
-
-                    LastCompleteWordInTurn5 = liveWord
-                end
-            end
-
-            if currentTurn == Player5.Name
-                and PreviousTurn5
-                and PreviousTurn5 ~= Player5.Name
-                and Loaded5 then
-
-                local word = OpponentWord5
-
-                if word ~= "" then
-                    if WordSet5[word] then
-                        EnteredWords5[word] = true
-                        ForceCache5 = nil
-
-                        ShowFeedback5(
-                            "(" .. word .. ") has been deleted",
-                            Color3.fromRGB(0, 255, 100)
-                        )
-
-                        print("Opponent word deleted:", word)
-
-                    else
-                        ShowFeedback5(
-                            "(" .. word .. ") doesn't work",
-                            Color3.fromRGB(255, 220, 0)
-                        )
-
-                        warn("Opponent word not found:", word)
-                    end
-
-                    if Input5.Text ~= "" then
-                        UpdateSuggestions5()
-                    elseif LastPrefix5 ~= "" then
-                        UpdatePrefix5(LastPrefix5)
-                    end
-                end
-
-                OpponentWord5 = ""
-            end
-
-            PreviousTurn5 = currentTurn
-        end
-
-        task.wait(0.05)
-    end
-end)
-
-task.spawn(function()
-    while Gui5.Parent do
         local detected = DetectIntimidator5()
         local myTurn = GetCurrentTurnPlayer5() == Player5.Name
         local newState = detected and myTurn
@@ -1875,7 +1744,7 @@ task.spawn(function()
                 Status5.TextColor3 = Orange5
             else
                 Status5.Text = "Made By Null"
-                Status5.TextColor3 = Color3.fromRGB(170, 85, 255)
+                Status5.TextColor3 = ChristmasGold5
             end
         else
             Status5.Text = "Loading Words..."
